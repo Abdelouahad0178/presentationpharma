@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stock & Gestion — Solution pour Pharmacies</title>
+<meta name="description" content="Logiciel de gestion de stock, commandes WhatsApp et dashboard en temps réel pour pharmacies." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E💊%3C/text%3E%3C/svg%3E" />
+<style>
+:root{
+  --bg:#0b1220;--bg2:#0f1830;--card:#111a2e;--muted:#9fb3d8;--text:#e8f0ff;
+  --white:#fff;--brand1:#667eea;--brand2:#764ba2;--accent:#16a34a;--danger:#ef4444;--warning:#f59e0b;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+a{color:inherit;text-decoration:none}
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,18,32,.6);backdrop-filter: blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.06)
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.3px}
+.brand svg{width:34px;height:34px}
+.nav a{opacity:.9;font-weight:700}
+.nav .menu{display:flex;gap:20px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:12px 18px;border-radius:999px;border:0;cursor:pointer;
+  font-weight:800;color:var(--white);background:linear-gradient(135deg,var(--brand1),var(--brand2));
+  box-shadow:var(--shadow);transition:transform .08s ease,opacity .2s ease
+}
+.btn:hover{transform:translateY(-1px);opacity:.95}
+.btn.outline{background:transparent;border:2px solid rgba(255,255,255,.2)}
+.btn.accent{background:linear-gradient(135deg,#1bdc6a,var(--accent))}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(102,126,234,.15);border:1px solid rgba(102,126,234,.4);color:#cfe1ff}
+
+.hero{padding:72px 0 40px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+h1{font-size:42px;line-height:1.1;margin:14px 0 10px}
+.hero p.lead{font-size:18px;color:var(--muted)}
+.hero-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:18px;
+}
+.hero-illus{border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow)}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+
+.section{padding:68px 0}
+.section h2{font-size:34px;margin:0 0 12px}
+.section p.sub{color:var(--muted);margin:0 0 26px}
+.grid{display:grid;gap:18px}
+.grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.grid.cols-2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr}
+  .grid.cols-3{grid-template-columns:1fr}
+  .grid.cols-2{grid-template-columns:1fr}
+}
+.card{
+  background:var(--card);border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)
+}
+.card h3{margin:10px 0 6px}
+.card p{color:var(--muted);margin:0}
+.icon{
+  width:52px;height:52px;border-radius:12px;
+  background:linear-gradient(135deg,var(--brand1),var(--brand2));
+  display:grid;place-items:center;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.1)
+}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
+.kpis .kpi{background:linear-gradient(175deg,#0e1730,#0c1428);border:1px solid rgba(255,255,255,.06);padding:14px;border-radius:14px;text-align:center}
+.kpi .v{font-size:26px;font-weight:900}
+.kpi .l{font-size:12px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+
+.whats{
+  display:flex;flex-direction:column;gap:10px;
+}
+.whats .bubble{
+  background:linear-gradient(180deg,#1a2f1f,#112515);
+  border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;color:#d9ffe6
+}
+
+.testi{display:grid;gap:18px}
+.quote{background:linear-gradient(180deg,#0f1830,#0b1220);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px}
+.quote .who{margin-top:8px;color:var(--muted);font-size:14px}
+
+.pricing{display:grid;gap:18px;grid-template-columns:repeat(2,1fr)}
+.price-card{position:relative}
+.price{font-size:42px;font-weight:900}
+.currency-switch{display:flex;gap:8px;margin-top:4px}
+.currency-switch .sw{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);cursor:pointer;font-weight:800}
+.sw.active{background:linear-gradient(135deg,var(--brand1),var(--brand2));}
+
+.faq details{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px}
+.faq summary{cursor:pointer;font-weight:800}
+footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--muted);text-align:center}
+
+.reveal{opacity:0;transform:translateY(16px);transition:all .6s ease}
+.reveal.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <div class="brand">
+      <!-- logo -->
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#667eea"/><stop offset="1" stop-color="#764ba2"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g)"/><path d="M20 34h24M20 28h24M32 18v28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>Stock & Gestion — Pharmacies</span>
+    </div>
+    <div class="menu">
+      <a href="#features">Fonctionnalités</a>
+      <a href="#whatsapp">Commandes</a>
+      <a href="#pricing">Tarifs</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn outline" href="#demo">Demander une démo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div class="reveal show">
+      <span class="badge">Pensé pour les pharmaciens</span>
+      <h1>Fini les ruptures, les fichiers Excel et les commandes interminables</h1>
+      <p class="lead">Notre application centralise ventes, achats, lots et péremptions, génère vos <strong>commandes WhatsApp en 1 clic</strong> et vous donne un <strong>dashboard temps réel</strong> pour piloter la marge.</p>
+      <div class="hero-cta">
+        <a class="btn accent" href="#pricing">Voir les tarifs</a>
+        <a class="btn" href="#demo">Parler à un expert</a>
+      </div>
+      <div class="note" style="margin-top:10px">Installation simple • Multi-utilisateurs • Permissions (vendeuse/manager/owner)</div>
+    </div>
+
+    <div class="hero-illus reveal">
+      <!-- Illustration Dashboard (SVG) -->
+      <svg viewBox="0 0 1100 720" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aperçu du tableau de bord">
+        <defs>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#13203d"/>
+            <stop offset="1" stop-color="#0c152a"/>
+          </linearGradient>
+          <linearGradient id="k1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#16a34a"/>
+          </linearGradient>
+          <linearGradient id="k2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#3b82f6"/>
+          </linearGradient>
+          <linearGradient id="k3" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1100" height="720" rx="22" fill="url(#glass)" stroke="rgba(255,255,255,.1)"/>
+        <!-- Top bar -->
+        <rect x="0" y="0" width="1100" height="64" fill="rgba(255,255,255,.03)"/>
+        <circle cx="30" cy="32" r="6" fill="#ef4444"/><circle cx="50" cy="32" r="6" fill="#f59e0b"/><circle cx="70" cy="32" r="6" fill="#22c55e"/>
+        <text x="100" y="40" fill="#cfe1ff" font-family="Inter, Arial" font-size="20" font-weight="800">Dashboard — Ventes / Achats / Caisse</text>
+        <!-- KPIs -->
+        <g transform="translate(26,90)">
+          <rect width="330" height="120" rx="14" fill="rgba(255,255,255,.06)"/>
+          <text x="18" y="40" fill="#9fb3d8" font-size="20" font-family="Inter">Ventes (S1)</text>
+          <text x="18" y="86" fill="#e8f0ff" font-size="36" font-weight="900" font-family="Inter">$ 12,540</text>
+        </g>
+        <g transform="translate(376,90)">
+          <rect width="330" height="120" rx="14" fill="rgba(255,255,255,.06)"/>
+          <text x="18" y="40" fill="#9fb3d8" font-size="20" font-family="Inter">Achats (S1)</text>
+          <text x="18" y="86" fill="#e8f0ff" font-size="36" font-weight="900" font-family="Inter">$ 7,320</text>
+        </g>
+        <g transform="translate(726,90)">
+          <rect width="330" height="120" rx="14" fill="rgba(255,255,255,.06)"/>
+          <text x="18" y="40" fill="#9fb3d8" font-size="20" font-family="Inter">Caisse aujourd’hui</text>
+          <text x="18" y="86" fill="#e8f0ff" font-size="36" font-weight="900" font-family="Inter">$ 620</text>
+        </g>
+        <!-- Chart -->
+        <g transform="translate(26,230)">
+          <rect width="1030" height="240" rx="14" fill="rgba(255,255,255,.06)"/>
+          <polyline points="50,200 150,160 250,180 350,120 450,140 550,100 650,130 750,90 850,110 950,80" fill="none" stroke="#60a5fa" stroke-width="4"/>
+          <polyline points="50,210 150,200 250,190 350,180 450,170 550,160 650,155 750,150 850,150 950,145" fill="none" stroke="#22c55e" stroke-width="4" opacity=".9"/>
+        </g>
+        <!-- Table -->
+        <g transform="translate(26,490)">
+          <rect width="1030" height="200" rx="14" fill="rgba(255,255,255,.06)"/>
+          <text x="24" y="44" fill="#9fb3d8" font-size="18" font-family="Inter">Ruptures & péremptions</text>
+          <g transform="translate(20,70)" fill="#e8f0ff" font-family="Inter" font-size="16">
+            <text x="0" y="0">• Amoxicilline 500mg — Lot A22 — 12 j restants</text>
+            <text x="0" y="30">• Paracétamol 1g — Lot P09 — 5 j restants</text>
+            <text x="0" y="60">• Ibuprofène 200mg — Lot I31 — 2 j restants</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- SECTION: Problème / Solution -->
+<section class="section">
+  <div class="container">
+    <h2 class="reveal">Vos douleurs… notre solution</h2>
+    <p class="sub reveal">Pensée pour les pharmacies : visibilité claire, commandes rapides, traçabilité complète.</p>
+
+    <div class="grid cols-3">
+      <div class="card reveal">
+        <div class="icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M21 8H3V6h18v2zM3 10h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8zm5 3v2h8v-2H8z"/></svg>
+        </div>
+        <h3>Ruptures & péremptions</h3>
+        <p>Alertes automatiques, seuils configurables et suivi par lot. Anticipez et ne perdez plus de ventes.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M21 11H6.414l4.293-4.293-1.414-1.414L2.586 12l6.707 6.707 1.414-1.414L6.414 13H21z"/></svg></div>
+        <h3>Commandes en 1 clic</h3>
+        <p>Message WhatsApp pré-rempli au commercial choisi, avec lignes verrouillées “envoyé/validé”.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M3 3h18v2H3zm0 4h18v2H3zm0 4h10v2H3zm0 4h10v2H3z"/></svg></div>
+        <h3>Zéro Excel</h3>
+        <p>Tout centralisé (ventes, achats, lots, paiements). Recherches instantanées, historique clair.</p>
+      </div>
+    </div>
+
+    <div class="kpis" style="margin-top:18px">
+      <div class="kpi reveal"><div class="v">-3h / semaine</div><div class="l">Temps gagné sur commandes</div></div>
+      <div class="kpi reveal"><div class="v">-80%</div><div class="l">Ruptures critiques</div></div>
+      <div class="kpi reveal"><div class="v">+100% clair</div><div class="l">Traçabilité “envoyé/validé”</div></div>
+      <div class="kpi reveal"><div class="v">S1 / S2</div><div class="l">Vue unifiée des stocks</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: Commandes WhatsApp -->
+<section id="whatsapp" class="section">
+  <div class="container grid cols-2">
+    <div class="card whats reveal">
+      <span class="badge">Commandes WhatsApp</span>
+      <h2>Envoyez votre bon en 1 clic</h2>
+      <p class="sub">Sélectionnez le fournisseur et le commercial. Nous préparons le message (produits, lots, quantités, URGENT, remise). Historique verrouillé jusqu’à la validation.</p>
+      <div class="bubble">📝 <strong>Bon de commande — Fournisseur X</strong><br/>1. Amoxicilline 500mg — Lot A22 — Qté: 12<br/>2. Ibuprofène 200mg — Lot I31 — Qté: 20<br/>Merci de confirmer la dispo et les délais.</div>
+      <div class="bubble">✅ <strong>Envoyé</strong> à 09:18 — <em>en attente de validation</em></div>
+      <div>
+        <a class="btn accent" href="https://wa.me/0000000000?text=Bonjour%20je%20souhaite%20une%20d%C3%A9mo%20de%20votre%20solution%20pharmacie" target="_blank" rel="noopener">Essayer via WhatsApp</a>
+      </div>
+      <p class="note">Pas d’envoi réel sans numéro. Démo guidée disponible.</p>
+    </div>
+
+    <div class="card reveal">
+      <h3>Pourquoi c’est mieux ?</h3>
+      <ul>
+        <li>Gain de temps : plus de copier-coller.</li>
+        <li>Moins d’erreurs : toutes les lignes sont gelées (envoyées).</li>
+        <li>Suivi clair : “envoyé” puis “validé” en temps réel.</li>
+        <li>Commercials enregistrés par fournisseur.</li>
+      </ul>
+      <div style="margin-top:14px">
+        <a class="btn" href="#demo">Demander une démo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: Fonctionnalités détaillées -->
+<section id="features" class="section">
+  <div class="container">
+    <h2 class="reveal">Fonctionnalités clés</h2>
+    <p class="sub reveal">Ce qu’il vous faut au quotidien, sans complexité.</p>
+    <div class="grid cols-3">
+      <div class="card reveal">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 13h8V3H3v10zm10 8h8V3h-8v18zM3 21h8v-6H3v6z"/></svg></div>
+        <h3>Dashboard</h3>
+        <p>Ventes/achats/caisse/ruptures & péremptions. Filtre par période. Vue S1/S2 en un clic.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M19 3H5c-1.1 0-2 .9-2 2v14l4-4h12a2 2 0 0 0 2-2V5c0-1.1-.9-2-2-2z"/></svg></div>
+        <h3>Rappels péremption</h3>
+        <p>Alertes smart (J-180 à J-0). Zéro surprise, rotation optimisée.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+        <h3>Permissions</h3>
+        <p>Rôles vendeuse/manager/owner, actions contrôlées, historique clair.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M7 7h10v2H7V7zm0 4h10v6H7v-6z"/></svg></div>
+        <h3>Articles & lots</h3>
+        <p>Saisie rapide, numéros de lots normalisés (évite les doublons S1/S2).</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 7V3L1 9l11 6 9-4.91V17h2V9L12 3v4z"/></svg></div>
+        <h3>Temps réel</h3>
+        <p>Synchro instantanée entre utilisateurs. Données toujours fraîches.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 6h18v2H3V6zm0 5h12v2H3v-2zm0 5h18v2H3v-2z"/></svg></div>
+        <h3>Exports</h3>
+        <p>Export JSON pour sauvegardes & audit. Import guidé si besoin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: Témoignages -->
+<section class="section">
+  <div class="container">
+    <h2 class="reveal">Ils en parlent le mieux</h2>
+    <p class="sub reveal">Retours d’équipes en officine.</p>
+    <div class="testi grid cols-3">
+      <div class="quote reveal">
+        “On a réduit les ruptures critiques à presque zéro en 2 semaines. Les commandes WhatsApp sont devenues un réflexe.”
+        <div class="who">— Amina, Pharmacienne titulaire</div>
+      </div>
+      <div class="quote reveal">
+        “Je gagne 2 à 3 heures par semaine rien que sur le process de commande. Et tout le monde voit le même état en temps réel.”
+        <div class="who">— Mehdi, Responsable de parapharmacie</div>
+      </div>
+      <div class="quote reveal">
+        “Les alertes de péremption nous ont sauvé des pertes. Le dashboard est clair pour piloter la marge.”
+        <div class="who">— Sarah, Adjointe</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: Tarifs -->
+<section id="pricing" class="section">
+  <div class="container">
+    <h2 class="reveal">Tarifs simples</h2>
+    <p class="sub reveal">Abonnement annuel — sans engagement caché. Support humain inclus.</p>
+
+    <div class="pricing">
+      <div class="card price-card reveal">
+        <span class="badge">Standard</span>
+        <h3>Pharmacie unique</h3>
+        <div class="price"><span id="price-standard">$ 500</span> / an</div>
+        <div class="currency-switch">
+          <span class="sw active" data-target="usd">USD</span>
+          <span class="sw" data-target="eur">EUR</span>
+        </div>
+        <ul style="margin-top:10px;line-height:1.8">
+          <li>Dashboard, stock & lots</li>
+          <li>Commandes WhatsApp</li>
+          <li>Multi-utilisateurs & permissions</li>
+          <li>Alertes péremption & seuils</li>
+        </ul>
+        <div style="margin-top:14px">
+          <a class="btn accent" href="#demo">Démarrer</a>
+        </div>
+      </div>
+
+      <div class="card price-card reveal">
+        <span class="badge">Pro</span>
+        <h3>+ Assistance prioritaire</h3>
+        <div class="price"><span id="price-pro">$ 500</span> / an</div>
+        <div class="currency-switch">
+          <span class="sw active" data-target="usd-pro">USD</span>
+          <span class="sw" data-target="eur-pro">EUR</span>
+        </div>
+        <ul style="margin-top:10px;line-height:1.8">
+          <li>Tout le Standard</li>
+          <li>Onboarding dédié</li>
+          <li>Aide aux imports & sauvegardes</li>
+          <li>Roadmap partagée</li>
+        </ul>
+        <div style="margin-top:14px">
+          <a class="btn" href="#demo">Parler à un expert</a>
+        </div>
+        <p class="note" style="margin-top:8px">Offre de lancement : -10% la 1ʳᵉ année</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: FAQ -->
+<section id="faq" class="section">
+  <div class="container">
+    <h2 class="reveal">FAQ</h2>
+    <div class="grid">
+      <details class="reveal"><summary>Est-ce compatible avec plusieurs postes ?</summary><p>Oui, l’app fonctionne en multi-utilisateurs. Les données se synchronisent en temps réel.</p></details>
+      <details class="reveal"><summary>Et si l’on change de fournisseur / commercial ?</summary><p>Vous pouvez ajouter/supprimer des commerciaux par fournisseur à tout moment. Le message WhatsApp s’adapte automatiquement.</p></details>
+      <details class="reveal"><summary>Comment sont gérées les péremptions ?</summary><p>Chaque lot est suivi avec date, des alertes vous informent de J-180 à J-0. Les numéros de lots sont normalisés pour éviter les doublons S1/S2.</p></details>
+      <details class="reveal"><summary>Peut-on exporter les données ?</summary><p>Oui, export JSON pour sauvegarde/audit. Un import guidé est disponible sur demande.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: Demo / Contact -->
+<section id="demo" class="section">
+  <div class="container">
+    <div class="card reveal" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+      <div>
+        <h3>Demander une démo guidée</h3>
+        <p class="sub">On vous montre l’app en 15 minutes — cas réel d’officine, commandes WhatsApp et alertes de péremption.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn accent" target="_blank" rel="noopener"
+           href="https://wa.me/00212661112540?text=Bonjour%2C%20je%20souhaite%20une%20d%C3%A9mo%20de%20votre%20solution%20pharmacie.">WhatsApp</a>
+        <a class="btn outline" href="mailto:contact@ton-domaine.com?subject=Demande%20de%20d%C3%A9mo%20Stock%20%26%20Gestion&body=Bonjour%2C%0AJe%20souhaite%20planifier%20une%20d%C3%A9mo.%0AMerci.">Email</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    © <span id="year"></span> Stock & Gestion — Pharmacies • Tous droits réservés
+  </div>
+</footer>
+
+<script>
+/* Année */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* Révélations au scroll */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('show'); observer.unobserve(e.target); }
+  });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* Switch devise (USD / EUR) — MAD exclue */
+const prices = {
+  standard: { usd: '$ 500', eur: '€ 450' },
+  pro:      { usd: '$ 500', eur: '€ 450' }
+};
+function setPrice(tier, currency){
+  const id = tier==='standard' ? 'price-standard' : 'price-pro';
+  document.getElementById(id).textContent = prices[tier][currency];
+}
+document.querySelectorAll('.currency-switch .sw').forEach(sw=>{
+  sw.addEventListener('click', ()=>{
+    const group = sw.parentElement.querySelectorAll('.sw');
+    group.forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    const target = sw.dataset.target;
+    if(target==='usd') setPrice('standard','usd');
+    if(target==='eur') setPrice('standard','eur');
+    if(target==='usd-pro') setPrice('pro','usd');
+    if(target==='eur-pro') setPrice('pro','eur');
+  });
+});
+
+/* Smooth anchor scroll (nice UX) */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if(el){
+      e.preventDefault();
+      window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'});
+    }
+  });
+});
+</script>
+</body>
+</html>
