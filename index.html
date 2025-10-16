@@ -7,27 +7,61 @@
 <meta name="description" content="Logiciel de gestion de stock, commandes WhatsApp et dashboard en temps réel pour pharmacies." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E💊%3C/text%3E%3C/svg%3E" />
 <style>
+/* ------------------ Variables & resets ------------------ */
 :root{
   --bg:#0b1220;--bg2:#0f1830;--card:#111a2e;--muted:#9fb3d8;--text:#e8f0ff;
   --white:#fff;--brand1:#667eea;--brand2:#764ba2;--accent:#16a34a;--danger:#ef4444;--warning:#f59e0b;
   --shadow:0 18px 50px rgba(0,0,0,.35);
   --radius:16px;
+  --container: 1200px;
+  --space: clamp(14px, 1.8vw, 20px);
+  --space-lg: clamp(40px, 6vw, 72px);
+  --h1: clamp(28px, 4.2vw, 42px);
+  --h2: clamp(22px, 3.2vw, 34px);
+  --lead: clamp(15px, 1.6vw, 18px);
+  --kpi: clamp(20px, 2.2vw, 26px);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
 a{color:inherit;text-decoration:none}
-.container{max-width:1200px;margin:0 auto;padding:0 20px}
+img,svg,video{max-width:100%;height:auto;display:block}
 
+/* ------------------ Layout helpers ------------------ */
+.container{max-width:var(--container);margin:0 auto;padding:0 var(--space)}
+.section{padding: var(--space-lg) 0}
+.section h2{font-size:var(--h2);margin:0 0 12px}
+.section p.sub{color:var(--muted);margin:0 0 26px}
+
+/* ------------------ Nav responsive ------------------ */
 .nav{
   position:sticky;top:0;z-index:50;
   background:rgba(11,18,32,.6);backdrop-filter: blur(10px);
   border-bottom:1px solid rgba(255,255,255,.06)
 }
-.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.3px}
 .brand svg{width:34px;height:34px}
-.nav a{opacity:.9;font-weight:700}
-.nav .menu{display:flex;gap:20px;align-items:center}
+
+.menu{display:flex;gap:16px;align-items:center}
+.menu a{opacity:.9;font-weight:700}
+.menu-toggle{
+  display:none;appearance:none;background:transparent;border:0;color:#cfe1ff;
+  width:42px;height:42px;border-radius:10px;align-items:center;justify-content:center;
+}
+.menu-toggle svg{width:26px;height:26px}
+
+/* Mobile menu panel */
+@media (max-width: 960px){
+  .menu{display:none;position:absolute;left:var(--space);right:var(--space);top:58px;
+        flex-direction:column;align-items:stretch;background:rgba(11,18,32,.95);
+        border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
+  .menu.open{display:flex}
+  .menu a{padding:12px;border-radius:10px;background:rgba(255,255,255,.04)}
+  .menu .btn{width:100%}
+  .menu-toggle{display:inline-flex}
+}
+
+/* ------------------ Buttons & badges ------------------ */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
   padding:12px 18px;border-radius:999px;border:0;cursor:pointer;
@@ -35,14 +69,16 @@ a{color:inherit;text-decoration:none}
   box-shadow:var(--shadow);transition:transform .08s ease,opacity .2s ease
 }
 .btn:hover{transform:translateY(-1px);opacity:.95}
+.btn:active{transform:translateY(0)}
 .btn.outline{background:transparent;border:2px solid rgba(255,255,255,.2)}
 .btn.accent{background:linear-gradient(135deg,#1bdc6a,var(--accent))}
 .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(102,126,234,.15);border:1px solid rgba(102,126,234,.4);color:#cfe1ff}
 
-.hero{padding:72px 0 40px;position:relative;overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
-h1{font-size:42px;line-height:1.1;margin:14px 0 10px}
-.hero p.lead{font-size:18px;color:var(--muted)}
+/* ------------------ Hero ------------------ */
+.hero{padding: calc(var(--space-lg) - 8px) 0 40px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap: clamp(16px, 3vw, 32px);align-items:center}
+h1{font-size:var(--h1);line-height:1.1;margin:14px 0 10px}
+.hero p.lead{font-size:var(--lead);color:var(--muted)}
 .hero-card{
   background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
   border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:18px;
@@ -50,20 +86,23 @@ h1{font-size:42px;line-height:1.1;margin:14px 0 10px}
 .hero-illus{border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow)}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
 
-.section{padding:68px 0}
-.section h2{font-size:34px;margin:0 0 12px}
-.section p.sub{color:var(--muted);margin:0 0 26px}
+/* ------------------ Grids ------------------ */
 .grid{display:grid;gap:18px}
 .grid.cols-3{grid-template-columns:repeat(3,1fr)}
 .grid.cols-2{grid-template-columns:repeat(2,1fr)}
-@media (max-width:960px){
-  .hero-grid{grid-template-columns:1fr}
-  .grid.cols-3{grid-template-columns:1fr}
-  .grid.cols-2{grid-template-columns:1fr}
+/* auto-fit for better responsiveness */
+@media (max-width: 1200px){
+  .grid.cols-3{grid-template-columns:repeat(2,1fr)}
 }
+@media (max-width: 960px){
+  .hero-grid{grid-template-columns:1fr}
+  .grid.cols-3,.grid.cols-2{grid-template-columns:1fr}
+}
+
+/* ------------------ Cards & icons ------------------ */
 .card{
   background:var(--card);border:1px solid rgba(255,255,255,.06);
-  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)
+  border-radius:var(--radius);padding: clamp(16px, 2vw, 20px);box-shadow:var(--shadow)
 }
 .card h3{margin:10px 0 6px}
 .card p{color:var(--muted);margin:0}
@@ -72,37 +111,65 @@ h1{font-size:42px;line-height:1.1;margin:14px 0 10px}
   background:linear-gradient(135deg,var(--brand1),var(--brand2));
   display:grid;place-items:center;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.1)
 }
+
+/* ------------------ KPIs ------------------ */
 .kpis{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
 .kpis .kpi{background:linear-gradient(175deg,#0e1730,#0c1428);border:1px solid rgba(255,255,255,.06);padding:14px;border-radius:14px;text-align:center}
-.kpi .v{font-size:26px;font-weight:900}
+.kpi .v{font-size:var(--kpi);font-weight:900}
 .kpi .l{font-size:12px;color:var(--muted)}
-.note{font-size:13px;color:var(--muted)}
-
-.whats{
-  display:flex;flex-direction:column;gap:10px;
+@media (max-width: 960px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
 }
+@media (max-width: 520px){
+  .kpis{grid-template-columns:1fr}
+}
+
+/* ------------------ WhatsApp section ------------------ */
+.whats{display:flex;flex-direction:column;gap:10px}
 .whats .bubble{
   background:linear-gradient(180deg,#1a2f1f,#112515);
   border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;color:#d9ffe6
 }
 
+/* ------------------ Testimonials ------------------ */
 .testi{display:grid;gap:18px}
+@media (min-width: 961px){
+  .testi{grid-template-columns:repeat(3,1fr)}
+}
 .quote{background:linear-gradient(180deg,#0f1830,#0b1220);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px}
 .quote .who{margin-top:8px;color:var(--muted);font-size:14px}
 
-.pricing{display:grid;gap:18px;grid-template-columns:repeat(2,1fr)}
+/* ------------------ Pricing ------------------ */
+.pricing{
+  display:grid;gap:18px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
 .price-card{position:relative}
-.price{font-size:42px;font-weight:900}
-.currency-switch{display:flex;gap:8px;margin-top:4px}
-.currency-switch .sw{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);cursor:pointer;font-weight:800}
+.price{font-size: clamp(28px, 3.6vw, 42px);font-weight:900}
+.currency-switch{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.currency-switch .sw{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);cursor:pointer;font-weight:800;font-size:14px}
 .sw.active{background:linear-gradient(135deg,var(--brand1),var(--brand2));}
 
+/* ------------------ FAQ & Footer ------------------ */
 .faq details{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px}
 .faq summary{cursor:pointer;font-weight:800}
 footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--muted);text-align:center}
 
+/* ------------------ Reveal on scroll ------------------ */
 .reveal{opacity:0;transform:translateY(16px);transition:all .6s ease}
 .reveal.show{opacity:1;transform:none}
+
+/* Motion safety */
+@media (prefers-reduced-motion: reduce){
+  .reveal{transition:none;opacity:1;transform:none}
+  .btn{transition:none}
+}
+
+/* Improve touch targets on mobile */
+@media (max-width: 960px){
+  .btn{padding:14px 18px}
+  .currency-switch .sw{padding:10px 14px}
+}
 </style>
 </head>
 <body>
@@ -115,6 +182,11 @@ footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--mut
       <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#667eea"/><stop offset="1" stop-color="#764ba2"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g)"/><path d="M20 34h24M20 28h24M32 18v28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
       <span>Stock & Gestion — Pharmacies</span>
     </div>
+
+    <button class="menu-toggle" aria-label="Ouvrir le menu">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/></svg>
+    </button>
+
     <div class="menu">
       <a href="#features">Fonctionnalités</a>
       <a href="#whatsapp">Commandes</a>
@@ -139,7 +211,7 @@ footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--mut
       <div class="note" style="margin-top:10px">Installation simple • Multi-utilisateurs • Permissions (vendeuse/manager/owner)</div>
     </div>
 
-    <div class="hero-illus reveal">
+    <div class="hero-illus reveal" aria-hidden="true">
       <!-- Illustration Dashboard (SVG) -->
       <svg viewBox="0 0 1100 720" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aperçu du tableau de bord">
         <defs>
@@ -158,11 +230,9 @@ footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--mut
           </linearGradient>
         </defs>
         <rect x="0" y="0" width="1100" height="720" rx="22" fill="url(#glass)" stroke="rgba(255,255,255,.1)"/>
-        <!-- Top bar -->
         <rect x="0" y="0" width="1100" height="64" fill="rgba(255,255,255,.03)"/>
         <circle cx="30" cy="32" r="6" fill="#ef4444"/><circle cx="50" cy="32" r="6" fill="#f59e0b"/><circle cx="70" cy="32" r="6" fill="#22c55e"/>
         <text x="100" y="40" fill="#cfe1ff" font-family="Inter, Arial" font-size="20" font-weight="800">Dashboard — Ventes / Achats / Caisse</text>
-        <!-- KPIs -->
         <g transform="translate(26,90)">
           <rect width="330" height="120" rx="14" fill="rgba(255,255,255,.06)"/>
           <text x="18" y="40" fill="#9fb3d8" font-size="20" font-family="Inter">Ventes (S1)</text>
@@ -178,13 +248,11 @@ footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--mut
           <text x="18" y="40" fill="#9fb3d8" font-size="20" font-family="Inter">Caisse aujourd’hui</text>
           <text x="18" y="86" fill="#e8f0ff" font-size="36" font-weight="900" font-family="Inter">$ 620</text>
         </g>
-        <!-- Chart -->
         <g transform="translate(26,230)">
           <rect width="1030" height="240" rx="14" fill="rgba(255,255,255,.06)"/>
           <polyline points="50,200 150,160 250,180 350,120 450,140 550,100 650,130 750,90 850,110 950,80" fill="none" stroke="#60a5fa" stroke-width="4"/>
           <polyline points="50,210 150,200 250,190 350,180 450,170 550,160 650,155 750,150 850,150 950,145" fill="none" stroke="#22c55e" stroke-width="4" opacity=".9"/>
         </g>
-        <!-- Table -->
         <g transform="translate(26,490)">
           <rect width="1030" height="200" rx="14" fill="rgba(255,255,255,.06)"/>
           <text x="24" y="44" fill="#9fb3d8" font-size="18" font-family="Inter">Ruptures & péremptions</text>
@@ -309,7 +377,7 @@ footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--mut
   <div class="container">
     <h2 class="reveal">Ils en parlent le mieux</h2>
     <p class="sub reveal">Retours d’équipes en officine.</p>
-    <div class="testi grid cols-3">
+    <div class="testi">
       <div class="quote reveal">
         “On a réduit les ruptures critiques à presque zéro en 2 semaines. Les commandes WhatsApp sont devenues un réflexe.”
         <div class="who">— Amina, Pharmacienne titulaire</div>
@@ -376,7 +444,7 @@ footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--mut
 </section>
 
 <!-- SECTION: FAQ -->
-<section id="faq" class="section">
+<section id="faq" class="section faq">
   <div class="container">
     <h2 class="reveal">FAQ</h2>
     <div class="grid">
@@ -415,7 +483,17 @@ footer{padding:44px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--mut
 /* Année */
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* Révélations au scroll */
+/* Burger menu */
+const toggle = document.querySelector('.menu-toggle');
+const menu = document.querySelector('.menu');
+toggle.addEventListener('click', () => {
+  menu.classList.toggle('open');
+  toggle.setAttribute('aria-expanded', menu.classList.contains('open'));
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', ()=> menu.classList.remove('open')));
+window.addEventListener('resize', ()=>{ if(window.innerWidth>960) menu.classList.remove('open')});
+
+/* Révélation au scroll */
 const observer = new IntersectionObserver(entries=>{
   entries.forEach(e=>{
     if(e.isIntersecting){ e.target.classList.add('show'); observer.unobserve(e.target); }
